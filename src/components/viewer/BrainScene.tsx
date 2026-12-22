@@ -43,8 +43,9 @@ import {
   SurfaceViewMode,
 } from '../../types/neuro';
 
-const MODEL_URL = '/models/fsaverage_brain.glb';
-const ATTRS_URL = '/models/cortex_attrs_v2.bin';
+const BASE_URL = import.meta.env.BASE_URL || '/';
+const MODEL_URL = `${BASE_URL}models/fsaverage_brain.glb`;
+const ATTRS_URL = `${BASE_URL}models/cortex_attrs_v2.bin`;
 useGLTF.preload(MODEL_URL);
 
 const CORTICAL_REGION_ORDER: RegionId[] = [

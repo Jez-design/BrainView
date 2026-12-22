@@ -1,4 +1,5 @@
 import { ScenarioPhysiology } from '../types/neuro';
+import { SCENARIO_PHYSIOLOGY_PART_2 } from './physiologyProfilesPart2';
 
 /**
  * Contextual cellular & systems neurophysiology per scenario:
@@ -1096,5 +1097,9 @@ export const SCENARIO_PHYSIOLOGY: Record<string, ScenarioPhysiology> = {
 };
 
 export function getScenarioPhysiology(scenarioId: string): ScenarioPhysiology {
-  return SCENARIO_PHYSIOLOGY[scenarioId] ?? SCENARIO_PHYSIOLOGY.phys_resting_state;
+  return (
+    SCENARIO_PHYSIOLOGY[scenarioId] ??
+    SCENARIO_PHYSIOLOGY_PART_2[scenarioId] ??
+    SCENARIO_PHYSIOLOGY.phys_resting_state
+  );
 }
