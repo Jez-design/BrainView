@@ -24,6 +24,12 @@ import {
   getBiologicalTissueTextures,
   patchOrganicTissueShader,
 } from '../../engine/tissueTextures';
+import {
+  BioelectricCurrents3D,
+  ContextualConnections3D,
+  LesionMarkers3D,
+  SynapticField3D,
+} from './PhysiologyEffects3D';
 import { CameraGoal } from '../../store/useNeuroStore';
 import {
   ClippingConfig,
@@ -32,6 +38,7 @@ import {
   NeurotransmitterEffect,
   NeurotransmitterId,
   RegionId,
+  ScenarioPhysiology,
   StereotaxicProbe,
   SurfaceViewMode,
 } from '../../types/neuro';
@@ -113,6 +120,7 @@ function threePointToMniMm(pt: THREE.Vector3): [number, number, number] {
 interface BrainSceneProps {
   regionActivity: Partial<Record<RegionId, number>>;
   hemisphericBias?: Partial<Record<RegionId, 'left' | 'right'>>;
+  physiology: ScenarioPhysiology;
   neurotransmitters: NeurotransmitterEffect[];
   networks: NetworkEffect[];
   selectedRegionId: RegionId | null;
@@ -261,6 +269,7 @@ const NetworkRibbon: React.FC<{
 export const BrainScene: React.FC<BrainSceneProps> = ({
   regionActivity,
   hemisphericBias,
+  physiology,
   neurotransmitters,
   networks,
   selectedRegionId,
@@ -887,6 +896,34 @@ export const BrainScene: React.FC<BrainSceneProps> = ({
             </mesh>
           );
         })}
+
+        {/* 6. Contextual 3D Synaptic Firing & Pruning Field on Real MRI Vertices */}
+        {layers.synapses && (
+          <SynapticField3D
+            synapse={physiology.synapse}
+            cortexGeo={cortexGeo}
+            cortexRegionIdx={cortexAttrs?.regionIdx ?? null}
+            subcorticalGeos={subcorticalGeos}
+          />
+        )}
+
+        {/* 7. Contextual 3D Bioelectrical Traveling Current Waves (EEG-Synchronized) */}
+        {layers.currents && (
+          <BioelectricCurrents3D current={physiology.current} clippingPlanes={clippingPlanes} />
+        )}
+
+        {/* 8. Contextual Directional Physiological Connections (Excitatory / Inhibitory / Attenuated) */}
+        {layers.connections && (
+          <ContextualConnections3D
+            connections={physiology.connections}
+            clippingPlanes={clippingPlanes}
+          />
+        )}
+
+        {/* 9. Clinical 3D Focal Lesion / Atrophy / Degeneration Markers */}
+        {layers.lesions && physiology.lesions.length > 0 && (
+          <LesionMarkers3D lesions={physiology.lesions} clippingPlanes={clippingPlanes} />
+        )}
 
         {/* Organic Multi-Strand Axonal Neurotransmitter Fasciculi */}
         {visiblePathways.map((pathway, pIdx) =>

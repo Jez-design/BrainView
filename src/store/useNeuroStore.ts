@@ -112,6 +112,10 @@ export const useNeuroStore = create<NeuroState>((set) => ({
   },
   layers: {
     heatmap: true,
+    synapses: true,
+    currents: true,
+    connections: true,
+    lesions: true,
     vasculature: true,
     whiteMatter: false,
     ventricles: true,

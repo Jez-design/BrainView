@@ -4,7 +4,7 @@ import { Loader2, RotateCw, Scissors } from 'lucide-react';
 import { BrainScene } from './BrainScene';
 import { StereotaxicProbeBar } from './StereotaxicProbeBar';
 import { useNeuroStore } from '../../store/useNeuroStore';
-import { NEUROTRANSMITTER_PATHWAYS, SCENARIOS_BY_ID } from '../../data';
+import { getScenarioPhysiology, NEUROTRANSMITTER_PATHWAYS, SCENARIOS_BY_ID } from '../../data';
 import {
   CameraViewPreset,
   NeurotransmitterId,
@@ -59,6 +59,7 @@ export const BrainViewport: React.FC<BrainViewportProps> = ({
   const theme = useNeuroStore((s) => s.theme);
 
   const scenario = SCENARIOS_BY_ID[scenarioId];
+  const physiology = getScenarioPhysiology(scenarioId);
   const activePhase = phaseId ? scenario?.phases?.find((p) => p.id === phaseId) : null;
   const regionActivity: Partial<Record<RegionId, number>> =
     activePhase?.regionActivity ?? scenario?.regionActivity ?? {};
@@ -81,6 +82,7 @@ export const BrainViewport: React.FC<BrainViewportProps> = ({
           <BrainScene
             regionActivity={regionActivity}
             hemisphericBias={scenario?.hemisphericBias}
+            physiology={physiology}
             neurotransmitters={scenario?.neurotransmitters ?? []}
             networks={scenario?.networks ?? []}
             selectedRegionId={selectedRegionId}
@@ -303,6 +305,10 @@ export const BrainViewport: React.FC<BrainViewportProps> = ({
             {(
               [
                 ['heatmap', 'fMRI'],
+                ['synapses', 'Sinapsis'],
+                ['currents', 'Corrientes'],
+                ['connections', 'Conexiones'],
+                ['lesions', physiology.lesions.length > 0 ? `Focos (${physiology.lesions.length})` : 'Focos'],
                 ['vasculature', 'Vasos'],
                 ['whiteMatter', 'Sust. Blanca'],
                 ['neurotransmitters', 'Tractos NT'],
@@ -311,12 +317,15 @@ export const BrainViewport: React.FC<BrainViewportProps> = ({
               ] as const
             ).map(([key, lbl]) => {
               const active = layers[key];
+              const isLesionAlert = key === 'lesions' && physiology.lesions.length > 0 && active;
               return (
                 <button
                   key={key}
                   onClick={() => toggleLayer(key)}
                   className={`rounded-sm px-2 py-1 text-[11px] font-medium transition ${
-                    active
+                    isLesionAlert
+                      ? 'bg-rose-600 text-white'
+                      : active
                       ? 'bg-stone-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
                       : 'text-stone-600 hover:bg-stone-100 dark:text-zinc-400 dark:hover:bg-zinc-900'
                   }`}

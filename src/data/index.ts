@@ -3,6 +3,7 @@ import { SCENARIOS_PART_1 } from './scenariosPart1';
 import { SCENARIOS_PART_2 } from './scenariosPart2';
 import { BRAIN_REGIONS, REGION_LIST } from './regions';
 import { FUNCTIONAL_NETWORKS, NEUROTRANSMITTER_PATHWAYS } from './pathways';
+import { getScenarioPhysiology, SCENARIO_PHYSIOLOGY } from './physiologyProfiles';
 import { ModuleId, Scenario } from '../types/neuro';
 
 export const ALL_SCENARIOS: Scenario[] = [...SCENARIOS_PART_1, ...SCENARIOS_PART_2];
@@ -21,4 +22,6 @@ export {
   REGION_LIST,
   FUNCTIONAL_NETWORKS,
   NEUROTRANSMITTER_PATHWAYS,
+  SCENARIO_PHYSIOLOGY,
+  getScenarioPhysiology,
 };

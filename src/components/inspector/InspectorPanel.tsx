@@ -4,6 +4,7 @@ import {
   ALL_SCENARIOS,
   BRAIN_REGIONS,
   FUNCTIONAL_NETWORKS,
+  getScenarioPhysiology,
   NEURO_MODULES,
   NEUROTRANSMITTER_PATHWAYS,
   REGION_LIST,
@@ -18,6 +19,7 @@ import {
 } from '../../services/literature';
 import { EvidenceLevel, LiteratureResult, RegionId } from '../../types/neuro';
 import { EEGChart } from './EEGChart';
+import { SynapseDiagram } from './SynapseDiagram';
 
 const EVIDENCE_LABEL: Record<EvidenceLevel, { text: string; dot: string }> = {
   consensus: { text: 'Consenso científico sólido', dot: 'bg-emerald-500' },
@@ -44,6 +46,7 @@ export const InspectorPanel: React.FC = () => {
   } = useNeuroStore();
 
   const scenario = SCENARIOS_BY_ID[activeScenarioId] ?? ALL_SCENARIOS[0];
+  const physiology = getScenarioPhysiology(scenario.id);
   const compareScenario = SCENARIOS_BY_ID[compareScenarioId] ?? ALL_SCENARIOS[0];
   const currentModule = NEURO_MODULES.find((m) => m.id === scenario.moduleId)!;
   const activePhase = activePhaseId
@@ -275,6 +278,12 @@ export const InspectorPanel: React.FC = () => {
                 {scenario.methodologicalNote}
               </div>
             )}
+
+            {/* Live Synaptic Cleft Schematic, Active Currents, Connections & Focal Lesions */}
+            <SynapseDiagram
+              physiology={physiology}
+              onFocusRegion={(regId) => selectRegion(regId, true)}
+            />
 
             {/* Diverging Scientific Regional Activation Plot */}
             <section className="border-t border-stone-200 pt-3.5 dark:border-zinc-800/90">

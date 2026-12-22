@@ -174,10 +174,85 @@ export interface ClippingConfig {
   inverted: boolean;
 }
 
+export type SynapseStateType =
+  | 'balanced'
+  | 'potentiated'
+  | 'hyperexcitable'
+  | 'inhibited'
+  | 'depleted'
+  | 'entropic'
+  | 'entrained';
+
+export interface LesionFocus {
+  regionId: RegionId;
+  kind:
+    | 'atrophy'
+    | 'degeneration'
+    | 'hyperexcitable_focus'
+    | 'metabolic_deficit'
+    | 'respiratory_suppression'
+    | 'disconnection';
+  severity: number; // 0.3..1.0
+  label: string;
+  mechanism: string;
+}
+
+export interface BioelectricCurrentProfile {
+  waveType:
+    | 'coherent_alpha'
+    | 'slow_delta'
+    | 'theta_entrainment'
+    | 'gamma_synchrony'
+    | 'beta_pathological'
+    | 'desynchronized_alert'
+    | 'entropic_high_freq';
+  frequencyHz: string;
+  propagation:
+    | 'anterior_posterior'
+    | 'thalamocortical'
+    | 'limbic_cortical'
+    | 'interhemispheric'
+    | 'global_cross';
+  amplitude: number;
+  speed: number;
+  color: string;
+  description: string;
+}
+
+export interface SynapseMechanismProfile {
+  state: SynapseStateType;
+  label: string;
+  primaryMolecule: string;
+  presynapticEvent: string;
+  cleftEvent: string;
+  postsynapticEvent: string;
+  vesicleRate: number; // 0.15..1.0
+  receptorStatus: 'normal' | 'upregulated' | 'downregulated' | 'blocked' | 'hyperactivated';
+  focusRegions: RegionId[];
+}
+
+export interface PhysiologicalConnection {
+  from: RegionId;
+  to: RegionId;
+  kind: 'excitatory' | 'inhibitory' | 'attenuated' | 'hyperconnected' | 'entrained';
+  label: string;
+}
+
+export interface ScenarioPhysiology {
+  synapse: SynapseMechanismProfile;
+  current: BioelectricCurrentProfile;
+  lesions: LesionFocus[];
+  connections: PhysiologicalConnection[];
+}
+
 export type SurfaceViewMode = 'anatomical' | 'thickness' | 'holographic';
 
 export interface LayerVisibility {
   heatmap: boolean;
+  synapses: boolean;
+  currents: boolean;
+  connections: boolean;
+  lesions: boolean;
   vasculature: boolean;
   whiteMatter: boolean;
   ventricles: boolean;
